@@ -32,12 +32,6 @@ figure{margin:0}
 .teaser{padding:5px 0 28px}
 .video-wrap{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff;padding:7px 0 0}
 video{display:block;width:100%;height:auto;aspect-ratio:1440 / 486;object-fit:contain;background:white}
-.video-controls{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 13px;background:#fafbfc}
-.video-controls[hidden]{display:none}
-.video-controls button{border:1px solid #d7dfe6;background:white;color:var(--ink);border-radius:5px;padding:5px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.video-controls button:hover{background:var(--soft)}
-.video-controls .seek{flex:1;min-width:0;accent-color:var(--accent);margin:0;cursor:pointer;height:18px}
-.video-controls output{font:12px ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
 .mobile-label{display:none}
 .figure-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin:12px 0 7px;color:#485766;font-size:13px;line-height:1.5}
 .key{display:inline-flex;gap:7px;align-items:center}
@@ -89,9 +83,6 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
   .resource-links svg{width:15px;height:15px}
   .full-label{display:none}
   .mobile-label{display:inline}
-  .video-controls{gap:7px;padding:7px 8px}
-  .video-controls button{padding:5px 8px}
-  .video-controls output{font-size:11px}
   .section{padding:26px 0}
   .section h2{font-size:23px}
   .abstract p{font-size:15px;line-height:1.72}
@@ -121,7 +112,7 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
     </nav>
   </header>
   <figure class="teaser" aria-label="Shape acquisition at nominal clutter">
-    <div class="video-wrap"><video id="teaser" controls muted loop playsinline preload="none" poster="images/shape-teaser.png" aria-label="Online estimation of annulus, L and U shapes"><source src="images/shape-teaser.webm" type="video/webm"><img src="images/shape-teaser.png" alt="Final reconstructed annulus, L and U shapes"></video><div class="video-controls" data-player="teaser" hidden><button class="toggle" type="button">▶ Play</button><input class="seek" type="range" min="0" max="14.3" step="0.05" value="0" aria-label="Shape acquisition video timeline"><output>0:00 / 0:14</output><button class="fullscreen" type="button" aria-label="Full screen">⛶</button></div></div>
+    <div class="video-wrap"><video id="teaser" controls muted autoplay loop playsinline preload="metadata" poster="images/shape-teaser.png" aria-label="Online estimation of annulus, L and U shapes"><source src="images/shape-teaser.mp4" type="video/mp4"><source src="images/shape-teaser.webm" type="video/webm"><img src="images/shape-teaser.png" alt="Final reconstructed annulus, L and U shapes"></video></div>
     <div class="figure-legend" aria-label="Tracking legend">
       <span class="key"><i class="sample-line"></i> RPLT estimate</span>
       <span class="key"><i class="sample-line truth"></i> Ground truth</span>
@@ -129,7 +120,7 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <span class="key"><i class="sample-point"></i> Clutter return</span>
       <span class="key"><i class="sample-cross">×</i> Estimated center</span>
     </div>
-    <figcaption>From a circular prior to complex shapes in clutter. Three simulated targets at a nominal clutter ratio of 6, shown in local views centered on the true target position.</figcaption>
+    <figcaption>From a circular prior to complex shapes in clutter. Three simulated targets at a nominal clutter ratio of 6, shown in local views centered on the true target position. <a href="images/shape-teaser.mp4">Open MP4</a>.</figcaption>
   </figure>
 
   <section class="section abstract" id="abstract">
@@ -150,8 +141,8 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <h3>Tracking under increasing clutter</h3>
       <p>The same L-shaped target, motion and initialization are used at three clutter levels. RPLT estimates the occupied region online from the incoming measurements.</p>
       <figure>
-        <div class="video-wrap"><video id="clutter" controls muted loop playsinline preload="none" poster="images/clutter-teaser.png" aria-label="Matched L-shape trajectories at clutter ratios 0, 6 and 16"><source src="images/clutter-teaser.webm" type="video/webm"><img src="images/clutter-teaser.png" alt="L-shape estimates at three clutter ratios"></video><div class="video-controls" data-player="clutter" hidden><button class="toggle" type="button">▶ Play</button><input class="seek" type="range" min="0" max="14.3" step="0.05" value="0" aria-label="Clutter comparison video timeline"><output>0:00 / 0:14</output><button class="fullscreen" type="button" aria-label="Full screen">⛶</button></div></div>
-        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Compare all six levels →</a></figcaption>
+        <div class="video-wrap"><video id="clutter" controls muted loop playsinline preload="metadata" poster="images/clutter-teaser.png" aria-label="Matched L-shape trajectories at clutter ratios 0, 6 and 16"><source src="images/clutter-teaser.mp4" type="video/mp4"><source src="images/clutter-teaser.webm" type="video/webm"><img src="images/clutter-teaser.png" alt="L-shape estimates at three clutter ratios"></video></div>
+        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Compare all six levels →</a> · <a href="images/clutter-teaser.mp4">Open MP4</a>.</figcaption>
       </figure>
     </div>
     <div class="result-block">
@@ -193,45 +184,11 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
 </main>
 <script>
 (() => {
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  for(const panel of document.querySelectorAll('.video-controls')){
-    const video=document.getElementById(panel.dataset.player),toggle=panel.querySelector('.toggle'),seek=panel.querySelector('.seek'),out=panel.querySelector('output'),full=panel.querySelector('.fullscreen');
-    const update=()=>{
-      if(Number.isFinite(video.duration))seek.max=video.duration;
-      seek.value=video.currentTime;
-      out.textContent=clock(video.currentTime)+' / '+clock(Number(seek.max));
-      toggle.textContent=video.paused?'▶ Play':'Ⅱ Pause';
-    };
-    video.controls=false;panel.hidden=false;
-    for(const name of ['loadedmetadata','timeupdate','play','pause','seeked','ended'])video.addEventListener(name,update);
-    toggle.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});
-    seek.addEventListener('input',()=>{video.currentTime=Number(seek.value)});
-    video.addEventListener('click',()=>toggle.click());
-    full.addEventListener('click',()=>{
-      if(video.requestFullscreen)video.requestFullscreen().catch(()=>{});
-      else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
-    });
-    full.hidden=!(video.requestFullscreen||video.webkitEnterFullscreen);
-    // On failure, the poster remains visible and native controls are available.
-    video.addEventListener('error',()=>{panel.hidden=true;video.controls=true});
-    update();
-  }
-  // Start the first teaser only. The second comparison is user-controlled.
+  // Keep native controls enabled even when autoplay is blocked.
   const hero=document.querySelector('#teaser');
-  let started=false;
-  if(!reduced.matches && 'IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries){
-        if(entry.isIntersecting&&!started&&!document.hidden){
-          started=true;hero.play().catch(()=>{});
-        }else if(!entry.isIntersecting && started&&!hero.paused){hero.pause()}
-      }
-    },{threshold:.2});
-    observer.observe(hero);
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){document.querySelectorAll('video').forEach(v=>v.pause())}});
-  reduced.addEventListener?.('change',e=>{if(e.matches)hero.pause()});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced.matches){hero.autoplay=false;hero.pause()}
+  reduced.addEventListener?.('change',e=>{if(e.matches){hero.autoplay=false;hero.pause()}});
   const button=document.querySelector('#copy');
   button.addEventListener('click',async()=>{
     const text=document.querySelector('#bibtex').textContent;
