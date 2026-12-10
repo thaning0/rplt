@@ -25,3 +25,9 @@ The interactive explorer compares six shapes, six clutter levels and seven track
 ## Citation
 
 Please cite the accompanying manuscript. See [CITATION.cff](CITATION.cff).
+
+## License
+
+The released experimental data, results, original figures, animations, and visualization materials are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE) for the full license text.
+
+This license applies to the data and original visual content, including the experimental data embedded in the interactive explorer. It does not extend to the underlying algorithm implementations, experiment scripts, unreleased source code, website or visualization software, the manuscript text, or third-party materials.
