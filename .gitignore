@@ -28,6 +28,7 @@
 /docs/demos/*
 !/docs/demos/README.md
 !/docs/demos/tracking.html
+!/docs/demos/home-animation.js
 !/docs/demos/clutter-comparison.gif
 !/docs/demos/clutter-comparison.webm
 !/docs/demos/shape-acquisition.png
@@ -41,3 +42,4 @@
 !/docs/demos/data/annulus.js
 !/docs/demos/data/L.js
 !/docs/demos/data/U.js
+!/docs/demos/data/home-traces.js

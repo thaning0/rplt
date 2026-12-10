@@ -16,7 +16,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:white;color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1080px;margin:auto;padding:0 26px 24px}
 a{color:var(--accent);text-underline-offset:3px}
-a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid #4d9cca;outline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4d9cca;outline-offset:4px}
 header{text-align:center;padding:42px 0 26px}
 .project-label{font-size:14px;letter-spacing:.16em;font-weight:750;color:var(--accent);margin:0 0 13px}
 h1{max-width:1020px;margin:0 auto;font-size:clamp(28px,3.4vw,36px);line-height:1.2;font-weight:690;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
@@ -30,8 +30,25 @@ h1{max-width:1020px;margin:0 auto;font-size:clamp(28px,3.4vw,36px);line-height:1
 .resource-links svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 figure{margin:0}
 .teaser{padding:5px 0 28px}
-.video-wrap{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff;padding:7px 0 0}
-video{display:block;width:100%;height:auto;aspect-ratio:1440 / 486;object-fit:contain;background:white}
+.animation{border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.animation [hidden]{display:none!important}
+.animation-poster{display:block;width:100%;height:auto;aspect-ratio:1440 / 486;object-fit:contain}
+.animation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
+.animation-panel{min-width:0;position:relative}
+.animation-title{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0 0 5px;font-weight:650;color:var(--ink);font-size:14px}
+.animation-title .iou{color:var(--accent);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.animation-panel canvas{display:block;width:100%;aspect-ratio:1;background:#f6f8fa;border:1px solid var(--line)}
+.animation-panel .warning{position:absolute;top:35px;left:5px;right:5px;text-align:center;color:#a64e31;font-size:12px;font-weight:650;pointer-events:none}
+.animation-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;background:#fafbfc;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.animation-controls button,.animation-controls select{background:white;border:1px solid #d7dfe6;border-radius:5px;padding:5px 9px;color:var(--ink);font:600 13px system-ui;cursor:pointer;white-space:nowrap}
+.animation-controls .play{min-width:85px;background:var(--accent);color:white;border-color:var(--accent)}
+.animation-controls button:disabled,.animation-controls select:disabled{opacity:.5;cursor:default}
+.animation-controls .scan{flex:1;min-width:95px;accent-color:var(--accent);margin:0}
+.animation-controls .counter{min-width:96px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.animation-controls label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.animation-controls .returns{accent-color:var(--accent)}
+.animation-status:not(:empty){padding:5px 12px;color:var(--muted);font-size:12px}
+
 .mobile-label{display:none}
 .figure-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin:12px 0 7px;color:#485766;font-size:13px;line-height:1.5}
 .key{display:inline-flex;gap:7px;align-items:center}
@@ -93,7 +110,13 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
   .figures figure{max-width:550px;width:100%;margin:auto}
   .explore-link{align-items:flex-start;flex-direction:column;gap:9px;padding:14px}
   .section p{font-size:15px}
-  .video-wrap{border-radius:6px}
+  .animation{border-radius:6px}
+  .animation-grid{gap:6px;padding:7px}
+  .animation-title{font-size:12px;flex-wrap:wrap}
+  .animation-title .iou{font-size:11px}
+  .animation-controls{gap:6px;padding:7px}
+  .animation-controls button,.animation-controls select{font-size:12px;padding:5px 7px}
+  .animation-controls .counter{min-width:81px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
@@ -112,7 +135,21 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
     </nav>
   </header>
   <figure class="teaser" aria-label="Shape acquisition at nominal clutter">
-    <div class="video-wrap"><video id="teaser" controls muted autoplay loop playsinline preload="metadata" poster="images/shape-teaser.png" aria-label="Online estimation of annulus, L and U shapes"><source src="images/shape-teaser.mp4" type="video/mp4"><source src="images/shape-teaser.webm" type="video/webm"><img src="images/shape-teaser.png" alt="Final reconstructed annulus, L and U shapes"></video></div>
+    <div class="animation" data-animation="shapes">
+          <img class="animation-poster" src="images/shape-teaser.png" alt="Final tracking estimates">
+          <div class="animation-grid" hidden><div class="animation-panel" data-shape="annulus" data-rho="6"><div class="animation-title"><span>Annulus</span><span class="iou">IoU —</span></div><canvas aria-label="Annulus: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="6"><div class="animation-title"><span>L shape</span><span class="iou">IoU —</span></div><canvas aria-label="L shape: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="U" data-rho="6"><div class="animation-title"><span>U shape</span><span class="iou">IoU —</span></div><canvas aria-label="U shape: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <div class="animation-controls" role="group" aria-label="Shapes animation playback">
+            <button class="play" type="button" disabled>Play</button>
+            <button class="prev" type="button" aria-label="Previous scan" disabled>‹</button>
+            <button class="next" type="button" aria-label="Next scan" disabled>›</button>
+            <input class="scan" type="range" min="0" max="128" step="1" value="0" aria-label="Scan" disabled>
+            <span class="counter">Prior / 128</span>
+            <select class="speed" aria-label="Playback speed" disabled><option value="5">0.5×</option><option value="10" selected>1×</option><option value="20">2×</option></select>
+            <label><input class="returns" type="checkbox" checked disabled> Returns</label>
+          </div>
+          <div class="animation-status" role="status"></div>
+          <noscript><p>Enable JavaScript to play the interactive animation.</p></noscript>
+        </div>
     <div class="figure-legend" aria-label="Tracking legend">
       <span class="key"><i class="sample-line"></i> RPLT estimate</span>
       <span class="key"><i class="sample-line truth"></i> Ground truth</span>
@@ -120,7 +157,7 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <span class="key"><i class="sample-point"></i> Clutter return</span>
       <span class="key"><i class="sample-cross">×</i> Estimated center</span>
     </div>
-    <figcaption>From a circular prior to complex shapes in clutter. Three simulated targets at a nominal clutter ratio of 6, shown in local views centered on the true target position. <a href="images/shape-teaser.mp4">Open MP4</a>.</figcaption>
+    <figcaption>From a circular prior to complex shapes in clutter. Three simulated targets at a nominal clutter ratio of 6, shown in local views centered on the true target position.</figcaption>
   </figure>
 
   <section class="section abstract" id="abstract">
@@ -141,8 +178,22 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <h3>Tracking under increasing clutter</h3>
       <p>The same L-shaped target, motion and initialization are used at three clutter levels. RPLT estimates the occupied region online from the incoming measurements.</p>
       <figure>
-        <div class="video-wrap"><video id="clutter" controls muted loop playsinline preload="metadata" poster="images/clutter-teaser.png" aria-label="Matched L-shape trajectories at clutter ratios 0, 6 and 16"><source src="images/clutter-teaser.mp4" type="video/mp4"><source src="images/clutter-teaser.webm" type="video/webm"><img src="images/clutter-teaser.png" alt="L-shape estimates at three clutter ratios"></video></div>
-        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Compare all six levels →</a> · <a href="images/clutter-teaser.mp4">Open MP4</a>.</figcaption>
+        <div class="animation" data-animation="clutter">
+          <img class="animation-poster" src="images/clutter-teaser.png" alt="Final tracking estimates">
+          <div class="animation-grid" hidden><div class="animation-panel" data-shape="L" data-rho="0"><div class="animation-title"><span>ρ = 0</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 0: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="6"><div class="animation-title"><span>ρ = 6</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 6: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="16"><div class="animation-title"><span>ρ = 16</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 16: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <div class="animation-controls" role="group" aria-label="Clutter animation playback">
+            <button class="play" type="button" disabled>Play</button>
+            <button class="prev" type="button" aria-label="Previous scan" disabled>‹</button>
+            <button class="next" type="button" aria-label="Next scan" disabled>›</button>
+            <input class="scan" type="range" min="0" max="128" step="1" value="0" aria-label="Scan" disabled>
+            <span class="counter">Prior / 128</span>
+            <select class="speed" aria-label="Playback speed" disabled><option value="5">0.5×</option><option value="10" selected>1×</option><option value="20">2×</option></select>
+            <label><input class="returns" type="checkbox" checked disabled> Returns</label>
+          </div>
+          <div class="animation-status" role="status"></div>
+          <noscript><p>Enable JavaScript to play the interactive animation.</p></noscript>
+        </div>
+        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Compare all six levels →</a>.</figcaption>
       </figure>
     </div>
     <div class="result-block">
@@ -184,11 +235,6 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
 </main>
 <script>
 (() => {
-  // Keep native controls enabled even when autoplay is blocked.
-  const hero=document.querySelector('#teaser');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  if(reduced.matches){hero.autoplay=false;hero.pause()}
-  reduced.addEventListener?.('change',e=>{if(e.matches){hero.autoplay=false;hero.pause()}});
   const button=document.querySelector('#copy');
   button.addEventListener('click',async()=>{
     const text=document.querySelector('#bibtex').textContent;
@@ -205,5 +251,6 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
   });
 })();
 </script>
+<script src="demos/home-animation.js?v=db968f3005ba486c" data-traces="demos/data/home-traces.js?v=02dbf26210c1bafe"></script>
 </body>
 </html>
