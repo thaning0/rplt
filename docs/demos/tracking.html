@@ -96,8 +96,8 @@ input[type=checkbox]{accent-color:var(--blue);margin:0}
   <div id="methods" class="methods" role="group" aria-label="Methods to compare"></div>
 </section>
 <div class="controls">
-  <button id="play" aria-label="Play">▶ Play</button><button id="prev" aria-label="Previous scan">‹</button><button id="next" aria-label="Next scan">›</button>
-  <input id="scan" type="range" min="0" max="128" value="0" step="1" aria-label="Scan">
+  <button id="play" aria-label="Play when data are ready">▶ Play when ready</button><button id="prev" aria-label="Previous scan" disabled>‹</button><button id="next" aria-label="Next scan" disabled>›</button>
+  <input id="scan" type="range" min="0" max="128" value="0" step="1" aria-label="Scan" disabled>
   <span id="counter">Prior / 128</span>
   <label><select id="speed" aria-label="Playback speed"><option value="5">0.5×</option><option value="10" selected>1×</option><option value="20">2×</option></select></label>
   <div class="visual-options">
@@ -114,7 +114,7 @@ input[type=checkbox]{accent-color:var(--blue);margin:0}
   <span class="legend-item"><i class="cross">×</i> Estimated center</span>
   <span class="coordinate" id="coordinate">Target-centered world axes</span>
 </div>
-<div id="loading" class="loading">Loading saved trajectories…</div>
+<div id="loading" class="loading" role="status" aria-live="polite">Loading saved trajectories…</div>
 <div id="workspace">
 <div id="panels" class="panels" hidden></div>
 <div id="charts" class="charts" hidden>
@@ -150,10 +150,11 @@ const SHAPE_COLORS=['#198477',BLUE,'#b05e39','#87679d','#39566e','#b88a26'];
 const HISTORY_COLORS=['#cb6b38','#755ba9','#198477','#a27d36'];
 const requestedMode=new URLSearchParams(location.search).get('view');
 let mode=['methods','clutter','shapes','revisions'].includes(requestedMode)?requestedMode:PAGE_CONFIG.mode,n=0,running=false,timer=null,cohortMode=false,active=[],cards=[],generation=0;
+let loading=true,playRequested=false,failed=false;
 let chosen=new Set(['s58','s38','gp_cpf']);
 let currentShape='L',currentRho=6,currentMethod='s58';
 window.RPLT_CHUNKS=Object.create(null);
-const chunks=new Map(),chunkPromises=new Map(),regionCache=new WeakMap(),pointsCache=new WeakMap();
+const chunks=new Map(),chunkPromises=new Map(),loadAttempts=new Map(),regionCache=new WeakMap(),pointsCache=new WeakMap();
 
 function options(select,values,display){select.replaceChildren(...values.map(v=>{const o=document.createElement('option');o.value=v;o.textContent=display(v);return o}))}
 options(el('shape'),Object.keys(SHAPES),s=>SHAPES[s]);el('shape').value=currentShape;
@@ -191,7 +192,20 @@ function loadShape(s){
   if(chunks.has(s))return Promise.resolve(chunks.get(s));
   if(chunkPromises.has(s))return chunkPromises.get(s);
   const promise=(async()=>{
-    if(!window.RPLT_CHUNKS[s])await new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src=PAGE_CONFIG.data_base+MANIFEST.chunks[s].file;tag.onload=resolve;tag.onerror=()=>reject(Error('Missing data/'+MANIFEST.chunks[s].file));document.head.appendChild(tag)});
+    if(typeof DecompressionStream!=='function')throw Error('This browser cannot decompress the saved data. Please use a current Chrome, Edge, Firefox or Safari.');
+    if(!window.RPLT_CHUNKS[s])await new Promise((resolve,reject)=>{
+      const item=MANIFEST.chunks[s],tag=document.createElement('script');
+      const attempt=(loadAttempts.get(s)||0)+1;loadAttempts.set(s,attempt);
+      const url=PAGE_CONFIG.data_base+item.file;
+      // Bind the online chunk to the published manifest; local files still work directly.
+      tag.src=location.protocol==='file:'?url:url+'?v='+item.sha256.slice(0,16)+(attempt>1?'&retry='+attempt:'');
+      let done=false;
+      const finish=err=>{if(done)return;done=true;clearTimeout(deadline);tag.onload=tag.onerror=null;tag.remove();err?reject(err):resolve()};
+      const deadline=setTimeout(()=>finish(Error('Download timed out for '+SHAPES[s]+'. Retry on a stable connection.')),90000);
+      tag.onload=()=>finish(window.RPLT_CHUNKS[s]?null:Error('Incomplete trajectory data for '+SHAPES[s]));
+      tag.onerror=()=>finish(Error('Unable to download '+SHAPES[s]+' trajectories. Check your connection and retry.'));
+      document.head.appendChild(tag)
+    });
     const b=bytes(window.RPLT_CHUNKS[s]);
     const stream=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));
     const packed=JSON.parse(await new Response(stream).text());
@@ -202,7 +216,7 @@ function loadShape(s){
     d.truthPath=outline(d.truth_geometry);
     chunks.set(s,d);delete window.RPLT_CHUNKS[s];return d
   })();
-  chunkPromises.set(s,promise);promise.catch(()=>chunkPromises.delete(s));return promise
+  chunkPromises.set(s,promise);promise.then(()=>chunkPromises.delete(s),()=>{chunkPromises.delete(s);delete window.RPLT_CHUNKS[s]});return promise
 }
 
 function outline(segs){
@@ -317,10 +331,12 @@ function refreshFilters(){
 function cohortName(){return mode==='clutter'||currentRho!==6?'r1':'b1'}
 function configureMetric(){const agg=cohortMode,sel=el('metric');sel.options[2].textContent=agg?'Position RMSE':'Position error';sel.options[3].textContent=agg?'Capped RMSE':'Capped position error';el('trace').setAttribute('aria-pressed',!agg);el('population').setAttribute('aria-pressed',agg);el('cohort').textContent=agg?MANIFEST.cohorts[cohortName()]+' roots · 95% CI':'Realization '+ROOT}
 async function refresh(){
-  const token=++generation;stop();refreshFilters();configureMetric();el('error').textContent='';el('loading').hidden=false;el('panels').hidden=true;el('charts').hidden=true;
+  const token=++generation;const resume=running||playRequested;stop();loading=true;failed=false;playRequested=resume;syncPlayback();refreshFilters();configureMetric();el('error').textContent='';el('loading').hidden=false;el('panels').hidden=true;el('charts').hidden=true;
   try{
     const shapes=mode==='shapes'?Object.keys(SHAPES):[currentShape];
-    const data=await Promise.all(shapes.map(loadShape));
+    let loaded=0;
+    const progress=()=>{if(token===generation)el('loading').textContent='Loading saved trajectories ('+loaded+'/'+shapes.length+' shapes)…'};progress();
+    const data=await Promise.all(shapes.map(async s=>{const d=await loadShape(s);loaded++;progress();return d}));
     if(token!==generation)return;
     const d=data[0],find=(d,r,m)=>{const t=d.tracks.find(t=>t.rho===r&&t.method===m);if(!t)throw Error('Missing selected experiment');return t};
     if(mode==='methods')active=availableMethods(currentRho).filter(m=>chosen.has(m)).map(m=>makeSelection(d,find(d,currentRho,m),METHODS[m][0],METHODS[m][1]));
@@ -332,8 +348,9 @@ async function refresh(){
     el('panels').dataset.count=cards.length;el('panels').dataset.mode=mode;el('workspace').dataset.count=cards.length;
     el('coordinate').textContent=mode==='revisions'?'World / registration axes':'Target-centered world axes';
     el('curve-key').replaceChildren(...active.map(a=>{const s=document.createElement('span');s.className='legend-item';s.innerHTML='<i class="line" style="border-color:'+a.color+'"></i>'+a.title;return s}));
-    el('panels').hidden=false;el('charts').hidden=false;el('loading').hidden=true;draw();
-  }catch(e){if(token===generation){el('loading').hidden=true;el('error').textContent='Unable to load demonstration: '+e.message}throw e}
+    el('panels').hidden=false;el('charts').hidden=false;el('loading').hidden=true;loading=false;failed=false;syncPlayback();draw();
+    if(playRequested)play();
+  }catch(e){if(token===generation)playbackError(e,'Unable to load demonstration')}
 }
 function drawRevision(card,a,before){
   const {t}=a,events=t.revisions[n],[c,w,h]=canvas(card.canvas),ox=w/2,oy=h/2,s=Math.min(w,h)/8.2;
@@ -378,21 +395,42 @@ function drawPath(){
   scaleBar(c,w,h,s)
 }
 function draw(){
-  el('scan').value=n;el('counter').textContent=n===0?'Prior / 128':'Scan '+n+' / 128';el('prev').disabled=n===0;el('next').disabled=n===N;
+  el('scan').value=n;el('counter').textContent=n===0?'Prior / 128':'Scan '+n+' / 128';el('prev').disabled=loading||failed||n===0;el('next').disabled=loading||failed||n===N;
   const show=el('observations').checked,labels=el('labels').checked;el('target-key').hidden=!show||!labels;el('clutter-key').hidden=!show;el('return-label').textContent=labels?'Clutter return':'Gate return';
   if(!active.length||el('panels').hidden)return;
   const half=commonHalf();active.forEach((a,i)=>drawScene(cards[i],a,half));
   if(mode==='revisions'){drawRevision(cards[1],active[0],true);drawRevision(cards[2],active[0],false)}
   drawCurve();drawPath()
 }
-function stop(){running=false;clearInterval(timer);timer=null;el('play').textContent='▶ Play';el('play').setAttribute('aria-label','Play')}
-function play(){if(el('panels').hidden)return;if(n===N)n=0;running=true;el('play').textContent='Ⅱ Pause';el('play').setAttribute('aria-label','Pause');draw();timer=setInterval(()=>{if(n===N){stop();return}n++;draw();if(n===N)stop()},1000/Number(el('speed').value))}
+function syncPlayback(){
+  const button=el('play'),text=failed?'↻ Retry':loading?(playRequested?'Cancel pending play':'▶ Play when ready'):running?'Ⅱ Pause':'▶ Play';
+  button.textContent=text;button.setAttribute('aria-label',text.replace(/^[▶Ⅱ↻] /,''));
+  el('scan').disabled=loading||failed;el('prev').disabled=loading||failed||n===0;el('next').disabled=loading||failed||n===N;
+}
+function stop(){running=false;playRequested=false;clearTimeout(timer);timer=null;syncPlayback()}
+function playbackError(e,prefix='Playback stopped'){
+  console.error(e);loading=false;failed=true;stop();el('loading').hidden=true;
+  el('error').textContent=prefix+': '+(e.message||e)+' Use Retry to load the demonstration again.';
+}
+function play(){
+  if(failed){playRequested=true;refresh();return}
+  if(loading){playRequested=true;syncPlayback();return}
+  if(running)return;
+  if(n===N)n=0;running=true;playRequested=false;syncPlayback();
+  function tick(){
+    if(!running)return;
+    try{if(n===N){stop();return}n++;draw();if(n===N)stop();else timer=setTimeout(tick,1000/Number(el('speed').value))}
+    catch(e){playbackError(e)}
+  }
+  try{draw();timer=setTimeout(tick,1000/Number(el('speed').value))}
+  catch(e){playbackError(e)}
+}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
 el('shape').onchange=()=>{currentShape=el('shape').value;refresh()};
 el('rho').onchange=()=>{currentRho=Number(el('rho').value);refresh()};
 el('method').onchange=()=>{currentMethod=el('method').value;refresh()};
 el('all-levels').onchange=refresh;
-el('play').onclick=()=>running?stop():play();
+el('play').onclick=()=>running||playRequested?stop():play();
 el('prev').onclick=()=>{stop();n=Math.max(0,n-1);draw()};
 el('next').onclick=()=>{stop();n=Math.min(N,n+1);draw()};
 el('scan').oninput=()=>{stop();n=Number(el('scan').value);draw()};
@@ -402,6 +440,6 @@ el('trace').onclick=()=>{cohortMode=false;configureMetric();draw()};
 el('population').onclick=()=>{cohortMode=true;configureMetric();draw()};
 window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-refresh().catch(()=>{});
+refresh();
 </script>
 </body></html>
