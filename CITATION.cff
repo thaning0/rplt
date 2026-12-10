@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using the RPLT visualizations."
+title: "RPLT: Visualization Results for Shape Estimation for Extended Object Tracking in Strong Clutter via Revisable Poisson Likelihoods"
+type: dataset
+authors:
+  - family-names: Tang
+    given-names: Hanning
+  - family-names: Li
+    given-names: Meixuan Jade
+  - family-names: Zhu
+    given-names: Xianqiang
+  - family-names: Zhu
+    given-names: Cheng
