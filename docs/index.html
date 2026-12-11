@@ -6,8 +6,8 @@
 <title>Shape Estimation for Extended Object Tracking in Strong Clutter via Revisable Poisson Likelihoods</title>
 <meta name="description" content="Revisable Poisson Likelihood Tracking: shape estimation for extended object tracking in strong clutter.">
 <meta property="og:title" content="Shape Estimation for Extended Object Tracking in Strong Clutter via Revisable Poisson Likelihoods">
-<meta property="og:description" content="Recovering complex target shapes from sequential measurements in strong clutter.">
-<meta property="og:image" content="images/shape-teaser.png">
+<meta property="og:description" content="Joint motion and shape estimation of maneuvering extended targets in strong clutter.">
+<meta property="og:image" content="images/maneuver-summary.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%230072b2'/%3E%3Cpath d='M17 16h19v32H17z M36 35h12v13H36z' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--ink:#18232e;--text:#344350;--muted:#627080;--accent:#0072b2;--line:#dfe5eb;--soft:#f4f7fa}
@@ -32,7 +32,7 @@ figure{margin:0}
 .teaser{padding:5px 0 28px}
 .animation{border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .animation [hidden]{display:none!important}
-.animation-poster{display:block;width:100%;height:auto;aspect-ratio:1440 / 486;object-fit:contain}
+.animation-poster{display:block;width:100%;height:auto;object-fit:contain}
 .animation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
 .animation-panel{min-width:0;position:relative}
 .animation-title{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0 0 5px;font-weight:650;color:var(--ink);font-size:14px}
@@ -47,6 +47,18 @@ figure{margin:0}
 .animation-controls .counter{min-width:96px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .animation-controls label{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .animation-controls .returns{accent-color:var(--accent)}
+.motion-panels{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;padding:0 12px 12px}
+.motion-plot{min-width:0}
+.motion-plot h4{font-size:12px;color:var(--muted);font-weight:650;margin:0 0 4px}
+.motion-plot canvas{display:block;width:100%;height:130px;background:white;border:1px solid var(--line)}
+.phase-strip{display:flex;gap:2px;padding:0 12px 8px;font-size:11px;text-align:center;color:var(--muted)}
+.phase-strip span{padding:3px 0;background:#edf1f5;border-radius:3px;white-space:nowrap}
+.phase-strip span.turn{background:#dfe8ef}
+.phase-strip span.active{background:var(--accent);color:white}
+.evaluation-figure{margin:18px 0 24px}
+.evaluation-figure img{display:block;width:100%;height:auto}
+.evaluation-figure h3{font-size:16px;text-align:center}
+@media(max-width:600px){.motion-panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 7px 8px}.motion-plot:first-child{grid-column:1/-1}.motion-plot canvas{height:110px}.phase-strip{padding:0 7px 7px}}
 .animation-status:not(:empty){padding:5px 12px;color:var(--muted);font-size:12px}
 
 .mobile-label{display:none}
@@ -134,16 +146,18 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <a href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H4zM8 9h4m-4 4h4m4-5h4v14H8v-3"/></svg>Cite</a>
     </nav>
   </header>
-  <figure class="teaser" aria-label="Shape acquisition at nominal clutter">
+  <figure class="teaser" aria-label="Maneuvering extended targets in strong clutter">
     <div class="animation" data-animation="shapes">
-          <img class="animation-poster" src="images/shape-teaser.png" alt="Final tracking estimates">
-          <div class="animation-grid" hidden><div class="animation-panel" data-shape="annulus" data-rho="6"><div class="animation-title"><span>Annulus</span><span class="iou">IoU —</span></div><canvas aria-label="Annulus: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="6"><div class="animation-title"><span>L shape</span><span class="iou">IoU —</span></div><canvas aria-label="L shape: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="U" data-rho="6"><div class="animation-title"><span>U shape</span><span class="iou">IoU —</span></div><canvas aria-label="U shape: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <img class="animation-poster" src="images/maneuver-summary.png" alt="Final tracking estimates">
+          <div class="animation-grid" hidden><div class="animation-panel" data-shape="rectangle" data-rho="16"><div class="animation-title"><span>Rectangle</span><span class="iou">IoU —</span></div><canvas aria-label="Rectangle: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="16"><div class="animation-title"><span>L shape</span><span class="iou">IoU —</span></div><canvas aria-label="L shape: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="U" data-rho="16"><div class="animation-title"><span>U shape</span><span class="iou">IoU —</span></div><canvas aria-label="U shape: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <div class="motion-panels" hidden><div class="motion-plot"><h4>World trajectory</h4><canvas class="trajectory" aria-label="True and estimated world trajectories"></canvas></div><div class="motion-plot"><h4>World IoU</h4><canvas class="iou-curve" aria-label="Shape overlap over time"></canvas></div><div class="motion-plot"><h4>Position error</h4><canvas class="error-curve" aria-label="Position error over time"></canvas></div></div>
+          <div class="phase-strip" hidden></div>
           <div class="animation-controls" role="group" aria-label="Shapes animation playback">
             <button class="play" type="button" disabled>Play</button>
             <button class="prev" type="button" aria-label="Previous scan" disabled>‹</button>
             <button class="next" type="button" aria-label="Next scan" disabled>›</button>
-            <input class="scan" type="range" min="0" max="128" step="1" value="0" aria-label="Scan" disabled>
-            <span class="counter">Prior / 128</span>
+            <input class="scan" type="range" min="0" max="176" step="1" value="0" aria-label="Scan" disabled>
+            <span class="counter">Prior / 176</span>
             <select class="speed" aria-label="Playback speed" disabled><option value="5">0.5×</option><option value="10" selected>1×</option><option value="20">2×</option></select>
             <label><input class="returns" type="checkbox" checked disabled> Returns</label>
           </div>
@@ -151,68 +165,67 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
           <noscript><p>Enable JavaScript to play the interactive animation.</p></noscript>
         </div>
     <div class="figure-legend" aria-label="Tracking legend">
-      <span class="key"><i class="sample-line"></i> RPLT estimate</span>
+      <span class="key"><i class="sample-line"></i> RPLT estimate (panel color)</span>
       <span class="key"><i class="sample-line truth"></i> Ground truth</span>
       <span class="key"><i class="sample-plus">+</i> Target return</span>
       <span class="key"><i class="sample-point"></i> Clutter return</span>
-      <span class="key"><i class="sample-cross">×</i> Estimated center</span>
+      <span class="key"><i class="sample-cross">×</i> Estimated center (panel color)</span>
     </div>
-    <figcaption>From a circular prior to complex shapes in clutter. Three simulated targets at a nominal clutter ratio of 6, shown in local views centered on the true target position.</figcaption>
+    <figcaption>Online shape recovery from a common circular prior during straight motion and two opposing turns, at a nominal clutter ratio of 16. Local panels preserve the actual estimated pose relative to the true center. Curves show one fixed realization per shape.</figcaption>
   </figure>
 
   <section class="section abstract" id="abstract">
     <h2>Abstract</h2>
-    <p>Strong clutter limits the shape information available in individual scans, making accurate shape estimation dependent on the accumulation of observations over time. However, errors in target motion estimates can distort the accumulated evidence. For fixed-window Poisson mixtures, we establish how the order of the first differing intensity moment governs the decay of shape distinguishability with increasing clutter and the number of independent observation blocks required to achieve a prescribed binary shape estimation risk. We further show that inaccurate registration can reverse likelihood-based preferences between competing shapes. Motivated by these findings, we develop a revisable Poisson likelihood tracker for rigid planar targets under uniform area scattering and homogeneous clutter, with known target return rates and clutter intensity. The tracker selectively revises the likelihood contributions of past detections and expected gated target counts as pose estimates improve, enabling online estimation of complex shapes, including those with holes, with bounded historical storage. Simulations show that the proposed tracker improves shape accuracy and accelerates shape acquisition relative to blockwise refitting with the same shape representation. The late-window benefit of historical revision increases across the tested clutter levels, raising mean world-coordinate intersection over union (IoU) from 0.527 without revision to 0.630 at a nominal clutter-to-target count ratio of 16.</p>
+    <p>Strong clutter obscures geometric information in individual scans, while inaccurate registration can distort the shape evidence accumulated across scans in extended object tracking. For fixed-window Poisson mixtures, we derive the asymptotic binary shape estimation risk in terms of the first differing intensity moment. When pose averaging removes first-order but preserves second-order intensity differences, the number of independent, fixed-length measurement sequences needed to maintain a fixed limiting risk grows quadratically rather than linearly with clutter intensity. Conditional likelihood comparisons can also favor an incorrect shape when based on its registration posterior. To address registration-induced distortion, we develop a revisable Poisson likelihood tracker (RPLT) for rigid planar targets with uniform area scattering and known homogeneous clutter. Candidate-independent statistics for observed returns and expected in-gate counts enable historical likelihood revision without reprocessing the entire measurement history. Alternative motion hypotheses reconstruct shape likelihoods from past measurements, evolve through joint motion and shape inference, and compete on predictive likelihood. In simulations at a nominal clutter-to-target count ratio of six, RPLT achieves a mean world-coordinate intersection over union (IoU) of 0.644, compared with 0.363 for clutter-aware random-matrix tracking. The measured late-stage IoU gains from historical revision increase with clutter. The mean update time is 76 ms in single-threaded steady-rotation tests.</p>
   </section>
 
   <section class="section" id="method">
     <h2>Revisable Poisson likelihoods</h2>
-    <p class="method-intro">Instead of keeping past registrations fixed, RPLT selectively replaces their contributions to the accumulated shape likelihood as the estimated poses improve. Both the observed returns and the expected target count in the acquisition gate are revised.</p>
-    <figure class="method-figure"><img src="images/rplt-overview.png" width="1278" height="475" alt="Schematic comparing fixed past alignments with RPLT's selective revision of likelihood contributions" loading="lazy"></figure>
-    <p style="margin-top:17px"><a class="text-link" href="demos/tracking.html?view=revisions">Explore registration revisions <span aria-hidden="true">→</span></a></p>
+    <p class="method-intro">RPLT selectively revises the accumulated likelihood as pose estimates improve, correcting both observed returns and expected in-gate counts. Alternative motion hypotheses reconstruct their own shape likelihoods from past observations and compete through predictive likelihood.</p>
+    <div class="figures method-figure"><figure><img src="images/native_overview.svg" alt="Historical likelihood revision" loading="lazy"><figcaption>Historical likelihood revision.</figcaption></figure><figure><img src="images/native_overview_b.svg" alt="Alternative motion hypotheses reconstruct different historical alignments" loading="lazy"><figcaption>Motion hypothesis construction and competition.</figcaption></figure></div>
+    <p style="margin-top:17px"><a class="text-link" href="demos/tracking.html?view=revisions">Explore constant-rate registration revisions <span aria-hidden="true">→</span></a></p>
   </section>
 
   <section class="section" id="results">
     <h2>Results</h2>
     <div class="result-block">
       <h3>Tracking under increasing clutter</h3>
-      <p>The same L-shaped target, motion and initialization are used at three clutter levels. RPLT estimates the occupied region online from the incoming measurements.</p>
+      <p>The same maneuvering rectangle, initialization and random streams are used at three clutter levels.</p>
       <figure>
         <div class="animation" data-animation="clutter">
-          <img class="animation-poster" src="images/clutter-teaser.png" alt="Final tracking estimates">
-          <div class="animation-grid" hidden><div class="animation-panel" data-shape="L" data-rho="0"><div class="animation-title"><span>ρ = 0</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 0: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="6"><div class="animation-title"><span>ρ = 6</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 6: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="L" data-rho="16"><div class="animation-title"><span>ρ = 16</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 16: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <img class="animation-poster" src="images/maneuver-clutter.png" alt="Final tracking estimates">
+          <div class="animation-grid" hidden><div class="animation-panel" data-shape="rectangle" data-rho="0"><div class="animation-title"><span>ρ = 0</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 0: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="rectangle" data-rho="6"><div class="animation-title"><span>ρ = 6</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 6: target and estimated shape"></canvas><span class="warning"></span></div><div class="animation-panel" data-shape="rectangle" data-rho="16"><div class="animation-title"><span>ρ = 16</span><span class="iou">IoU —</span></div><canvas aria-label="ρ = 16: target and estimated shape"></canvas><span class="warning"></span></div></div>
+          <div class="motion-panels" hidden><div class="motion-plot"><h4>World trajectory</h4><canvas class="trajectory" aria-label="True and estimated world trajectories"></canvas></div><div class="motion-plot"><h4>World IoU</h4><canvas class="iou-curve" aria-label="Shape overlap over time"></canvas></div><div class="motion-plot"><h4>Position error</h4><canvas class="error-curve" aria-label="Position error over time"></canvas></div></div>
+          <div class="phase-strip" hidden></div>
           <div class="animation-controls" role="group" aria-label="Clutter animation playback">
             <button class="play" type="button" disabled>Play</button>
             <button class="prev" type="button" aria-label="Previous scan" disabled>‹</button>
             <button class="next" type="button" aria-label="Next scan" disabled>›</button>
-            <input class="scan" type="range" min="0" max="128" step="1" value="0" aria-label="Scan" disabled>
-            <span class="counter">Prior / 128</span>
+            <input class="scan" type="range" min="0" max="176" step="1" value="0" aria-label="Scan" disabled>
+            <span class="counter">Prior / 176</span>
             <select class="speed" aria-label="Playback speed" disabled><option value="5">0.5×</option><option value="10" selected>1×</option><option value="20">2×</option></select>
             <label><input class="returns" type="checkbox" checked disabled> Returns</label>
           </div>
           <div class="animation-status" role="status"></div>
           <noscript><p>Enable JavaScript to play the interactive animation.</p></noscript>
         </div>
-        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Compare all six levels →</a>.</figcaption>
+        <figcaption>Nominal clutter-to-target count ratios 0, 6 and 16. <a href="demos/tracking.html?view=clutter">Explore steady rotation →</a>.</figcaption>
       </figure>
     </div>
     <div class="result-block">
       <h3>Quantitative evaluation</h3>
-      <div class="figures">
-        <figure>
-          <h3>Tracking accuracy</h3>
-          <img src="images/primary-tracking.svg" width="700" height="395" alt="Mean world IoU over 128 scans for the seven compared methods" loading="lazy">
-          <figcaption>Mean world IoU across six shapes and 256 paired realizations at clutter ratio 6. Shading indicates pointwise 95% confidence intervals.</figcaption>
-        </figure>
-        <figure>
-          <h3>Effect of historical revision</h3>
-          <img src="images/revision-performance.svg" width="530" height="395" alt="Late-window world IoU with and without historical revision at three clutter levels" loading="lazy">
-          <figcaption>Scans 97–128 across 64 paired realizations and six shapes per condition. Error bars indicate 95% confidence intervals.</figcaption>
-        </figure>
-      </div>
-      <p class="plot-note">† GP-CPF and Fourier-RHM are descriptive comparisons; source-task qualification criteria were not all met.</p>
+      <figure class="evaluation-figure">
+        <h3>Maneuver tracking in strong clutter</h3>
+        <img src="images/maneuver-performance.svg" alt="Mean IoU and capped position RMSE under two opposing turns for RPLT, constant-rate RPLT and RM-VB" loading="lazy">
+        <figcaption>Rectangle, clutter ratio 16, 16 paired realizations. Shaded turn intervals and pointwise 95% confidence bands.</figcaption>
+      </figure>
+      <figure class="evaluation-figure">
+        <h3>Shape accuracy and historical revision under steady rotation</h3>
+        <img src="images/rotation-performance.svg" alt="Mean full-trajectory IoU by clutter level and late IoU gain from revision" loading="lazy">
+        <figcaption>Left: six shapes, 64 paired realizations per clutter level. Right: paired late-stage IoU improvement from enabling revision, 32 realizations per shape and level; nominal 95% intervals.</figcaption>
+      </figure>
       <div class="explore-link">
-        <div><strong>Explore the experiments</strong><p>Six shapes · Six clutter levels · Seven methods</p></div>
+        <div><strong>Explore the experiments</strong><p>Steady rotation · Six shapes · Six clutter levels</p></div>
         <a href="demos/tracking.html">Open interactive explorer →</a>
       </div>
     </div>
@@ -220,7 +233,7 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
 
   <section class="section" id="resources">
     <h2>Code and experiments</h2>
-    <p><strong>Coming soon.</strong> The tracker implementation and full experimental reproduction package are planned for a later release. The current release provides visualizations of the experimental results.</p><p><a href="demos/README.md">Demonstration guide</a> · <a href="demos/shape-acquisition.png">Full shape gallery</a>.</p>
+    <p><strong>Coming soon.</strong> The tracker implementation and full experimental reproduction package are planned for a later release. The current release provides visualizations of the experimental results.</p><p><a href="demos/README.md">Demonstration guide</a> · <a href="images/maneuver-summary.png">Maneuver shape gallery</a>.</p>
   </section>
 
   <section class="section" id="citation">
@@ -251,6 +264,6 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
   });
 })();
 </script>
-<script src="demos/home-animation.js?v=db968f3005ba486c" data-traces="demos/data/home-traces.js?v=02dbf26210c1bafe"></script>
+<script src="demos/home-animation.js?v=b545e4c85741cf74" data-traces="demos/data/home-traces.js?v=2780f6b84c996d00"></script>
 </body>
 </html>

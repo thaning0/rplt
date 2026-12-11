@@ -6,17 +6,21 @@ RPLT estimates the shape and motion of extended targets from sequential point me
 
 [Project page](docs/index.html) · [Interactive tracking explorer](docs/demos/tracking.html) · [Demonstration guide](docs/demos/README.md)
 
-![Overview of revisable Poisson likelihoods](docs/images/rplt-overview.png)
+## Representative results
 
-## Results
+![RPLT tracking during straight motion and two opposing turns](docs/images/maneuver-summary.png)
 
-![Online L-shape estimation at three clutter levels](docs/demos/clutter-comparison.gif)
+Online motion and shape estimation during CV–CT–CV–CT–CV motion in strong clutter (nominal clutter-to-target count ratio 16). The initial shape estimate is circular.
 
-Online estimation from a common circular prior at nominal clutter-to-target count ratios 0, 6 and 16.
+![Maneuvering-target performance](docs/images/maneuver-performance.svg)
 
-![Shape acquisition across six target geometries](docs/demos/shape-acquisition.png)
+The project page includes interactive maneuver playback, shape estimates, world trajectories, IoU and position-error curves, plus a comparison at three clutter levels. The separate explorer retains the steady-rotation experiment with six geometries and six clutter levels, including the current RPLT and the earlier constant-rate tracker as a comparator. Download the repository and open `docs/index.html` in a modern browser; no installation is required.
 
-The interactive explorer compares six shapes, six clutter levels and seven tracking methods. It includes individual trajectories, population-level accuracy curves and historical registration revisions. Download the repository and open `docs/index.html` in a modern browser; no installation is required.
+## Method
+
+RPLT estimates position, velocity, orientation and angular rate jointly, selectively revises historical likelihood contributions, and maintains competing motion hypotheses.
+
+![Revisable likelihood mechanism](docs/images/native_overview.svg)
 
 ## Code and experiments
 

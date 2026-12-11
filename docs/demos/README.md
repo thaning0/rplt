@@ -1,13 +1,15 @@
 # Tracking demonstrations
 
-Open [the interactive explorer](tracking.html) in a modern browser with its adjacent `data/` directory. The demonstration includes 162 simulated trajectories, each with an initial estimate and 128 updates.
+The [project homepage](../index.html) presents five fixed realizations of the current RPLT on CV–CT–CV–CT–CV trajectories (176 updates), including two opposing turns, three target geometries at clutter ratio 16, and a rectangle at ratios 0, 6 and 16. The local views, world trajectories and performance curves are synchronized.
+
+The [interactive explorer](tracking.html) retains the steady-rotation benchmark (198 saved trajectories, 128 updates). RPLT denotes the current six-state tracker; constant-rate RPLT denotes the earlier implementation. Open either page in a modern browser with its adjacent `data/` directory.
 
 | View | Description |
 | --- | --- |
-| Methods | Compare seven methods at the main clutter ratio of 6; four methods are available at all six clutter ratios. |
+| Methods | Compare eight methods at the main clutter ratio of 6; five methods are available at every clutter ratio. |
 | Clutter | Compare nominal clutter-to-target count ratios 0, 1, 3, 6, 10 and 16. |
 | Shapes | Compare disk, ellipse, rectangle, annulus, L and U. |
-| History revisions | Inspect recorded historical registrations before and after revision by RPLT. |
+| Constant-rate revisions | Inspect the earlier constant-rate RPLT’s recorded historical registrations before and after revision. |
 
 **Trace** shows an individual realization. **Cohort** shows the mean and pointwise 95% confidence intervals over 256 paired realizations at the main condition (method and shape comparisons) or 64 paired realizations per clutter level (clutter comparisons). Position error is Euclidean error for a trace and RMSE for a cohort.
 
@@ -17,6 +19,6 @@ The displayed shape contours, poses and performance curves come from the recorde
 
 ## Additional views
 
-[Clutter comparison video](clutter-comparison.webm) · [Six-shape acquisition gallery](shape-acquisition.png) · [Project page](../index.html)
+[Maneuver shape gallery](../images/maneuver-summary.png) · [Maneuver clutter comparison](../images/maneuver-clutter.png) · [Project page](../index.html)
 
 **Code and experimental reproduction: coming soon.**
