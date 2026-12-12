@@ -102,10 +102,11 @@
     const v=plotCanvas(canvas);if(!v)return;const [c,w,h]=v;
     const series=panels.map(p=>p.t[field].map(x=>field==='position_sq'?Math.sqrt(x):x));
     const max=field==='world_iou'?1:Math.max(.5,Math.ceil(Math.max(...series.flat())*2)/2);
-    const l=29,r=w-9,b=h-20,top=7,X=k=>l+(r-l)*k/N,Y=x=>b-(b-top)*x/max;
+    const l=29,r=w-12,b=h-20,top=7,X=k=>l+(r-l)*k/N,Y=x=>b-(b-top)*x/max;
     for(const [a,z] of [[48,88],[112,152]]){c.fillStyle='#e5ebf1';c.fillRect(X(a+.5),top,X(z+.5)-X(a+.5),b-top)}
     for(const y of [0,max/2,max]){c.beginPath();c.moveTo(l,Y(y));c.lineTo(r,Y(y));c.strokeStyle='#dce3e9';c.lineWidth=.8;c.stroke();c.textAlign='right';c.fillStyle='#566575';c.fillText(Number(y.toFixed(2)),l-3,Y(y)+3)}
-    for(const k of [0,48,88,112,152,176]){c.fillStyle='#566575';c.textAlign='center';c.fillText(k,X(k),b+14)}
+    const ticks=X(N)-X(152)>c.measureText(String(N)).width+5?[0,48,88,112,152,N]:[0,48,88,N];
+    for(const k of ticks){c.fillStyle='#566575';c.textAlign='center';c.fillText(k,X(k),b+14)}
     for(let i=0;i<panels.length;i++){const pts=series[i].map((y,k)=>[k,y]);line(c,pts,N,X,Y,panels[i].color+'30',1);line(c,pts,n,X,Y,panels[i].color,1.5);dot(c,X(n),Y(series[i][n]),panels[i].color)}
     c.beginPath();c.moveTo(X(n),top);c.lineTo(X(n),b);c.strokeStyle='#687582';c.lineWidth=.7;c.stroke()
   }

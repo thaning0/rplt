@@ -1,17 +1,17 @@
 # Tracking demonstrations
 
-The [project homepage](../index.html) presents five fixed realizations of the current RPLT on CV–CT–CV–CT–CV trajectories (176 updates), including two opposing turns, three target geometries at clutter ratio 16, and a rectangle at ratios 0, 6 and 16. The local views, world trajectories and performance curves are synchronized.
+The [project homepage](../index.html) shows five RPLT trajectories with two opposing turns over 176 updates. The shape comparison uses a rectangle, an L and a U at clutter ratio 16. The clutter comparison uses the same rectangle at ratios 0, 6 and 16. Both views use realization 24 and share the rectangle at ratio 16.
 
-The [interactive explorer](tracking.html) retains the steady-rotation benchmark (198 saved trajectories, 128 updates). RPLT denotes the current six-state tracker; constant-rate RPLT denotes the earlier implementation. Open either page in a modern browser with its adjacent `data/` directory.
+The [interactive explorer](tracking.html) shows the steady-rotation benchmark (234 saved trajectories, 128 updates). **RPLT** estimates the target-return rate and homogeneous clutter intensity from the observations. **Known-intensity RPLT** receives their true values. **Constant-rate RPLT** assumes a constant angular rate. In the Methods view, select any combination to compare estimates on the same realization.
 
 | View | Description |
 | --- | --- |
-| Methods | Compare eight methods at the main clutter ratio of 6; five methods are available at every clutter ratio. |
+| Methods | Compare nine methods at clutter ratio 6. Six are available at all clutter levels. |
 | Clutter | Compare nominal clutter-to-target count ratios 0, 1, 3, 6, 10 and 16. |
 | Shapes | Compare disk, ellipse, rectangle, annulus, L and U. |
 | Constant-rate revisions | Inspect the earlier constant-rate RPLT’s recorded historical registrations before and after revision. |
 
-**Trace** shows an individual realization. **Cohort** shows the mean and pointwise 95% confidence intervals over 256 paired realizations at the main condition (method and shape comparisons) or 64 paired realizations per clutter level (clutter comparisons). Position error is Euclidean error for a trace and RMSE for a cohort.
+**Trace** shows realization 24. **Cohort** switches the performance curves to means and pointwise 95% confidence intervals. Methods and Shapes use 256 paired realizations at ratio 6 and 64 elsewhere. Clutter uses the same 64 paired realizations at every level, including ratio 6. The geometry panels continue to show realization 24. Position error is Euclidean error for a trace and RMSE for a cohort.
 
 Local geometry panels are centered on the true target position without aligning the estimate to the truth. Return markers are measurements inside the method's acquisition gate; target/clutter labels are for visualization only. The world-trajectory panel retains the actual motion. Failed or unavailable estimates remain visible as such. Playback speed does not represent computation time.
 

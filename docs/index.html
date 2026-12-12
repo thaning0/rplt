@@ -147,8 +147,8 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
     </nav>
   </header>
   <figure class="overview-figure" id="overview">
-    <a href="images/native_overview.svg" aria-label="View the full-resolution RPLT method overview"><img src="images/rplt-overview.png" width="2130" height="1212" alt="RPLT method overview: joint motion estimation, historical likelihood revision, and competing motion hypotheses"></a>
-    <figcaption>RPLT recursion in strong clutter (schematic).</figcaption>
+    <a href="images/native_overview.svg" aria-label="View the full-resolution RPLT method overview"><img src="images/rplt-overview.png" width="2130" height="1464" alt="RPLT revises a historical scan, updates shape and intensity estimates, and compares predictions across motion hypotheses"></a>
+    <figcaption>Illustration of a single update. The left panel shows one scan before and after revision. The center compares two motion hypotheses at the same scan. The dashed outline marks the true shape.</figcaption>
   </figure>
 
   <figure class="teaser" aria-label="Maneuvering extended targets in strong clutter">
@@ -181,12 +181,12 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
 
   <section class="section abstract" id="abstract">
     <h2>Abstract</h2>
-    <p>Strong clutter obscures geometric information in individual scans, while inaccurate registration can distort the shape evidence accumulated across scans in extended object tracking. For fixed-window Poisson mixtures, we derive the asymptotic binary shape estimation risk in terms of the first differing intensity moment. When pose averaging removes first-order but preserves second-order intensity differences, the number of independent, fixed-length measurement sequences needed to maintain a fixed limiting risk grows quadratically rather than linearly with clutter intensity. Conditional likelihood comparisons can also favor an incorrect shape when based on its registration posterior. To address registration-induced distortion, we develop a revisable Poisson likelihood tracker (RPLT) for rigid planar targets with uniform area scattering and known homogeneous clutter. Candidate-independent statistics for observed returns and expected in-gate counts enable historical likelihood revision without reprocessing the entire measurement history. Alternative motion hypotheses reconstruct shape likelihoods from past measurements, evolve through joint motion and shape inference, and compete on predictive likelihood. In simulations at a nominal clutter-to-target count ratio of six, RPLT achieves a mean world-coordinate intersection over union (IoU) of 0.644, compared with 0.363 for clutter-aware random-matrix tracking. The measured late-stage IoU gains from historical revision increase with clutter. The mean update time is 76 ms in single-threaded steady-rotation tests.</p>
+    <p>In strong clutter, an extended object tracker often needs many scans to recover shape. Errors in aligning those scans can distort the learned shape and bias subsequent motion estimates. For fixed-window Poisson mixtures at prescribed intensities, we derive the limiting binary shape estimation risk. At fixed limiting risk, the required number of independent sequences grows linearly with clutter intensity when mean intensities differ. Growth is quadratic when pose averaging erases mean differences but preserves second-order differences. Scoring both candidates under the wrong shape's registration posterior can give that shape a higher expected conditional log-likelihood. We develop a revisable Poisson likelihood tracker (RPLT) for rigid planar targets with uniform area scattering. Separate statistics for registered returns and gate coverage let RPLT revise earlier contributions as pose estimates improve. Competing motion hypotheses maintain separate shape likelihoods and use spatially partitioned counts to estimate the unknown constant target-return rate and homogeneous clutter intensity. In steady-rotation simulations at a nominal clutter-to-target count ratio of six, RPLT achieves a mean world-coordinate intersection over union of 0.639, compared with 0.644 for its known-intensity version and 0.363 for clutter-aware random-matrix tracking. RPLT improves overlap and localization over constant-rate registration in all seven maneuver conditions.</p>
   </section>
 
   <section class="section" id="method">
     <h2>Revisable Poisson likelihoods</h2>
-    <p class="method-intro">RPLT selectively revises the accumulated likelihood as pose estimates improve, correcting both observed returns and expected in-gate counts. Alternative motion hypotheses reconstruct their own shape likelihoods from past observations and compete through predictive likelihood.</p>
+    <p class="method-intro">When an estimated pose changes, RPLT revises both the registered returns and the area covered by the acquisition gate. Counts in three regions of the gate help separate target returns from clutter. Each motion hypothesis uses its own history to estimate the shape, target-return rate and clutter intensity. The tracker compares their predictions for the next scan.</p>
     <p style="margin-top:17px"><a class="text-link" href="demos/tracking.html?view=revisions">Explore constant-rate registration revisions <span aria-hidden="true">→</span></a></p>
   </section>
 
@@ -221,12 +221,12 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
       <figure class="evaluation-figure">
         <h3>Maneuver tracking in strong clutter</h3>
         <img src="images/maneuver-performance.svg" alt="Mean IoU and capped position RMSE under two opposing turns for RPLT, constant-rate RPLT and RM-VB" loading="lazy">
-        <figcaption>Rectangle, clutter ratio 16, 16 paired realizations. Shaded turn intervals and pointwise 95% confidence bands.</figcaption>
+        <figcaption>Rectangle at clutter ratio 16 over 16 paired realizations. Gray shading marks the two turns. The bands show pointwise 95% confidence intervals.</figcaption>
       </figure>
       <figure class="evaluation-figure">
         <h3>Shape accuracy and historical revision under steady rotation</h3>
         <img src="images/rotation-performance.svg" alt="Mean full-trajectory IoU by clutter level and late IoU gain from revision" loading="lazy">
-        <figcaption>Left: six shapes, 64 paired realizations per clutter level. Right: paired late-stage IoU improvement from enabling revision, 32 realizations per shape and level; nominal 95% intervals.</figcaption>
+        <figcaption>The left panel averages IoU over scans 1–128 for six shapes and 64 paired realizations per shape at each clutter level. The right panel shows the gain from historical revision over scans 97–128, with 95% confidence intervals from 32 paired realizations per shape and level.</figcaption>
       </figure>
       <div class="explore-link">
         <div><strong>Explore the experiments</strong><p>Steady rotation · Six shapes · Six clutter levels</p></div>
@@ -268,6 +268,6 @@ pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:7
   });
 })();
 </script>
-<script src="demos/home-animation.js?v=b545e4c85741cf74" data-traces="demos/data/home-traces.js?v=2780f6b84c996d00"></script>
+<script src="demos/home-animation.js?v=bb454bf3365215d4" data-traces="demos/data/home-traces.js?v=8c5288b69fe5bc74"></script>
 </body>
 </html>
